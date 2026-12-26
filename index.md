@@ -4,6 +4,8 @@
 
 ### Jogos:
 
+[Quem sou eu?](https://joaquim-capitao.github.io/app/quem-sou-eu)
+
 [Quem disse?](https://joaquim-capitao.github.io/app/quem-disse)
 
 [Quiz Bíblico](https://joaquim-capitao.github.io/app/quiz-biblico.html)
