@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quem Sou Eu? — Personagens Bíblicos</title>
+  <style>
+    :root {
+      --bg-color: #191924;
+      --card-bg: #212232;
+      --card-inner: #292a3d;
+      --primary: #ff6a28;        /* Laranja vibrante */
+      --primary-hover: #e85918;
+      --accent: #6886e8;         /* Azul dos títulos */
+      --success: #34d399;
+      --error: #f87171;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: #35364d;
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .game-container {
+      background-color: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-color);
+      width: 100%;
+      max-width: 600px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      text-align: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: var(--card-inner);
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .stats-bar span {
+      color: var(--primary);
+    }
+
+    .clues-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clue-card {
+      background-color: var(--card-inner);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      opacity: 0;
+      transform: translateY(6px);
+      animation: fadeIn 0.3s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .clue-number {
+      font-weight: bold;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .input-section {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-section input {
+      flex: 1;
+      padding: 12px 14px;
+      background-color: var(--card-inner);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-section input::placeholder {
+      color: #6b7280;
+    }
+
+    .input-section input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(255, 106, 40, 0.2);
+    }
+
+    button {
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      transition: background-color 0.2s, transform 0.1s, opacity 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--card-inner);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      width: 100%;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #353750;
+      border-color: #4a4c6e;
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .message-box {
+      display: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .message-box.correct {
+      background-color: rgba(52, 211, 153, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      display: block;
+    }
+
+    .message-box.wrong {
+      background-color: rgba(248, 113, 113, 0.1);
+      color: var(--error);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      display: block;
+    }
+
+    .message-box.info {
+      background-color: rgba(255, 106, 40, 0.1);
+      color: #fb923c;
+      border: 1px solid rgba(255, 106, 40, 0.3);
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .reference {
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+
+    /* Rodapé */
+    .page-footer {
+      margin-top: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .footer-date {
+      color: #8b8ea4;
+      font-size: 0.92rem;
+    }
+
+    .footer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #23253b;
+      color: #7b96f7;
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      transition: background-color 0.2s, color 0.2s, transform 0.1s;
+    }
+
+    .footer-btn:hover {
+      background-color: #2b2e49;
+      color: #9ab0ff;
+    }
+
+    .footer-btn:active {
+      transform: scale(0.98);
+    }
+
+    .footer-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-container">
+    <header>
+      <h1>Quem Sou Eu?</h1>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">(Descubra o personagem com o menor número de pistas!)</p>
+    </header>
+
+    <div class="stats-bar">
+      <div>Ronda: <span id="round-display">1 / 12</span></div>
+      <div>Pontuação: <span id="score-display">0</span></div>
+      <div>Vale: <span id="points-display">100</span> pts</div>
+    </div>
+
+    <div class="clues-section" id="clues-list">
+      <!-- Pistas inseridas via JS -->
+    </div>
+
+    <div class="actions">
+      <button class="btn-secondary" id="btn-next-clue" onclick="revelarProximaPista()">
+        Pedir Próxima Pista (-20 pts)
+      </button>
+
+      <form id="guess-form" class="input-section" onsubmit="verificarPalpite(event)">
+        <input 
+          type="text" 
+          id="guess-input" 
+          placeholder="Escreva o nome do personagem..." 
+          autocomplete="off" 
+          required 
+        />
+        <button type="submit" class="btn-primary">Adivinhar</button>
+      </form>
+    </div>
+
+    <div id="feedback-msg" class="message-box"></div>
+
+    <button id="btn-next-round" class="btn-primary" style="display: none;" onclick="proximaRonda()">
+      Próximo Personagem &rarr;
+    </button>
+  </div>
+
+  <footer class="page-footer">
+    <div class="footer-date">Última atualização: 31 de agosto de 2026</div>
+    <a href="https://joaquim-capitao.github.io/app/index" class="footer-btn">
+      <svg viewBox="0 0 24 24">
+        <path d="M4 4h4v4H4V4zm6 0h4v4h-4V4zm6 0h4v4h-4V4zM4 10h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM4 16h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4z"/>
+      </svg>
+      Outros jogos e apps
+    </a>
+  </footer>
+
+  <script>
+    const bancoPersonagens = [
+      {
+        nome: "Moisés",
+        referencia: "Êxodo",
+        pistas: [
+          "Fui colocado num cesto de juncos no rio Nilo ainda bebé.",
+          "Fugi para a terra de Midiã depois de matar um egípcio.",
+          "Falei com Deus através de um arbusto que ardia sem ser consumido.",
+          "Com uma vara, estendi a mão e o Mar Vermelho abriu-se.",
+          "Recebi os dez mandamentos no Monte Sinai."
+        ]
+      },
+      {
+        nome: "Ester",
+        referencia: "Livro de Ester",
+        pistas: [
+          "O meu nome hebraico original era Hadassa.",
+          "Fui criada pelo meu primo Mordecai após a morte dos meus pais.",
+          "Venci um concurso de beleza e tornei-me rainha de um vasto império.",
+          "Arrisquei a própria vida ao entrar na presença do rei sem ser convocada.",
+          "Desmascarei a conspiração de Hamã para salvar o povo judeu do extermínio."
+        ]
+      },
+      {
+        nome: "David",
+        referencia: "1 e 2 Samuel",
+        pistas: [
+          "Era o filho mais novo de Jessé e cuidava dos rebanhos.",
+          "Fui ungido pelo profeta Samuel quando ainda era apenas um jovem.",
+          "Tocava harpa para acalmar o rei.",
+          "Derrotei um gigante filisteu usando apenas uma funda e uma pedra.",
+          "Tornei-me rei e escrevi muitos Salmos."
+        ]
+      },
+      {
+        nome: "Pedro",
+        referencia: "Evangelhos e Atos",
+        pistas: [
+          "O meu nome de nascimento era Simão, filho de Jonas.",
+          "Trabalhava como pescador no Mar da Galileia juntamente com o meu irmão André.",
+          "Tentei caminhar sobre as águas ao encontro de Jesus, mas comecei a afundar por duvidar.",
+          "Neguei conhecer o Mestre por três vezes antes do galo cantar.",
+          "Preguei com coragem no dia de Pentecostes, resultando na conversão de milhares."
+        ]
+      },
+      {
+        nome: "ABEDNEGO",
+        referencia: "Daniel",
+        pistas: [
+          "O meu nome de nascimento era Azarias.",
+          "Pertenci à nobreza judaica.",
+          "Fui levado cativo por Nabucodonosor em 617 AEC.",
+          "Os meus amigos eram Daniel, Sadraque e Mesaque.",
+          "Fui lançado na fornalha ardente, pois não me curvei diante da imagem de ouro."
+        ]
+      },
+      {
+        nome: "Abel",
+        referencia: "Génesis",
+        pistas: [
+          "O meu nome significa Exalação ou Vaidade.",
+          "Fiz uma oferta a Jeová das primícias do meu rebanho.",
+          "Jesus falou de mim como o primeiro mártir.",
+          "Fui o segundo filho de Adão e Eva.",
+          "Fui assassinado pelo meu irmão mais velho, Caim."
+        ]
+      },
+      {
+        nome: "Acabe",
+        referencia: "Reis",
+        pistas: [
+          "Reinei sobre o reino setentrional de Israel.",
+          "Permiti que a adoração a Baal contaminasse o país.",
+          "Apoderei-me do vinhedo de Nabote.",
+          "A minha esposa pagã era Jezabel.",
+          "Elias informou-me da vinda de uma grande seca."
+        ]
+      },
+      {
+        nome: "Raquel",
+        referencia: "Génesis",
+        pistas: [
+          "O meu nome significa ovelha ou cordeira.",
+          "O meu pai chamava-se Labão.",
+          "A minha irmã chamava-se Lia.",
+          "Conheci o meu marido junto a um poço.",
+          "Fui esposa de Jacó."
+        ]
+      },
+      {
+        nome: "Rute",
+        referencia: "Rute",
+        pistas: [
+          "Sou moabita.",
+          "Casei-me com Malom.",
+          "Após a morte do meu marido mudei-me para Judá.",
+          "A minha sogra chamava-se Noemi.",
+          "Casei com Boaz e tornei-me antepassada do Messias."
+        ]
+      },
+      {
+        nome: "Rebeca",
+        referencia: "Génesis",
+        pistas: [
+          "O meu nome significa vaca.",
+          "Recebi uma argola de ouro para as narinas e duas lindas pulseiras de ouro.",
+          "Sou filha de Betuel e sobrinha-neta de Abraão.",
+          "Fui mãe de dois gémeos.",
+          "Casei-me com Isaque."
+        ]
+      },
+      {
+        nome: "Jeosafá",
+        referencia: "Reis",
+        pistas: [
+          "O meu nome significa 'Jeová é Juiz'.",
+          "Reinei sobre o reino de Judá.",
+          "Lutei contra a adoração de Baal.",
+          "Venci uma batalha sem precisar de lutar.",
+          "Confiei em Jeová e coloquei cantores na frente do exército."
+        ]
+      },
+      {
+        nome: "Noé",
+        referencia: "Génesis",
+        pistas: [
+          "Vivi numa época de grande corrupção moral, mas andava com Deus.",
+          "Recebi instruções precisas para construir uma estrutura gigante feita de madeira.",
+          "Acomodei casais de todas as espécies de animais para os preservar da extinção.",
+          "Enviei um corvo e depois uma pomba para verificar se as águas tinham baixado.",
+          "Após o grande dilúvio, vi um arco-íris surgir no céu como sinal de uma aliança eterna."
+        ]
+      }
+    ];
+
+    const PONTUACAO_POR_PISTA = [100, 80, 60, 40, 20];
+    let indicePersonagemAtual = 0;
+    let indicePistaAtual = 0;
+    let pontuacaoTotal = 0;
+    let rondaTerminada = false;
+
+    const cluesList = document.getElementById("clues-list");
+    const roundDisplay = document.getElementById("round-display");
+    const scoreDisplay = document.getElementById("score-display");
+    const pointsDisplay = document.getElementById("points-display");
+    const btnNextClue = document.getElementById("btn-next-clue");
+    const guessForm = document.getElementById("guess-form");
+    const guessInput = document.getElementById("guess-input");
+    const feedbackMsg = document.getElementById("feedback-msg");
+    const btnNextRound = document.getElementById("btn-next-round");
+
+    function normalizarTexto(texto) {
+      return texto
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function iniciarRonda() {
+      rondaTerminada = false;
+      indicePistaAtual = 0;
+      cluesList.innerHTML = "";
+      feedbackMsg.className = "message-box";
+      feedbackMsg.style.display = "none";
+      btnNextRound.style.display = "none";
+      guessForm.style.display = "flex";
+      guessInput.value = "";
+      guessInput.disabled = false;
+      guessInput.focus();
+
+      roundDisplay.textContent = `${indicePersonagemAtual + 1} / ${bancoPersonagens.length}`;
+      atualizarPontosPossiveis();
+      revelarProximaPista();
+    }
+
+    function atualizarPontosPossiveis() {
+      pointsDisplay.textContent = PONTUACAO_POR_PISTA[indicePistaAtual] || 0;
+      btnNextClue.disabled = indicePistaAtual >= 4;
+    }
+
+    function revelarProximaPista() {
+      if (indicePistaAtual >= 5 || rondaTerminada) return;
+
+      const personagem = bancoPersonagens[indicePersonagemAtual];
+      const pistaTexto = personagem.pistas[indicePistaAtual];
+
+      const div = document.createElement("div");
+      div.className = "clue-card";
+      div.innerHTML = `<span class="clue-number">Pista ${indicePistaAtual + 1}:</span> <span>${pistaTexto}</span>`;
+      cluesList.appendChild(div);
+
+      atualizarPontosPossiveis();
+      indicePistaAtual++;
+    }
+
+    function verificarPalpite(e) {
+      e.preventDefault();
+      if (rondaTerminada) return;
+
+      const palpite = normalizarTexto(guessInput.value);
+      const personagem = bancoPersonagens[indicePersonagemAtual];
+      const respostaCorreta = normalizarTexto(personagem.nome);
+
+      if (palpite === respostaCorreta) {
+        const pontosGanhos = PONTUACAO_POR_PISTA[indicePistaAtual - 1] || 20;
+        pontuacaoTotal += pontosGanhos;
+        scoreDisplay.textContent = pontuacaoTotal;
+
+        feedbackMsg.className = "message-box correct";
+        feedbackMsg.innerHTML = `
+          <strong>Correto!</strong> O personagem é <strong>${personagem.nome}</strong>.
+          <div class="reference">Referência: ${personagem.referencia} | Ganhou +${pontosGanhos} pontos!</div>
+        `;
+        terminarRonda();
+      } else {
+        if (indicePistaAtual < 5) {
+          feedbackMsg.className = "message-box wrong";
+          feedbackMsg.innerHTML = `<strong>Incorreto!</strong> Revelámos uma nova pista para ajudar.`;
+          revelarProximaPista();
+        } else {
+          feedbackMsg.className = "message-box info";
+          feedbackMsg.innerHTML = `
+            <strong>Não foi desta!</strong> O personagem era <strong>${personagem.nome}</strong>.
+            <div class="reference">Referência: ${personagem.referencia}</div>
+          `;
+          terminarRonda();
+        }
+      }
+      guessInput.value = "";
+    }
+
+    function terminarRonda() {
+      rondaTerminada = true;
+      guessInput.disabled = true;
+      btnNextClue.disabled = true;
+      guessForm.style.display = "none";
+      btnNextRound.style.display = "block";
+
+      if (indicePersonagemAtual + 1 >= bancoPersonagens.length) {
+        btnNextRound.textContent = "Ver Resultado Final";
+      } else {
+        btnNextRound.innerHTML = "Próximo Personagem &rarr;";
+      }
+    }
+
+    function proximaRonda() {
+      indicePersonagemAtual++;
+      if (indicePersonagemAtual < bancoPersonagens.length) {
+        iniciarRonda();
+      } else {
+        mostrarEcraFinal();
+      }
+    }
+
+    function mostrarEcraFinal() {
+      cluesList.innerHTML = "";
+      btnNextRound.style.display = "none";
+      btnNextClue.style.display = "none";
+      guessForm.style.display = "none";
+      
+      const maxPontos = bancoPersonagens.length * 100;
+      feedbackMsg.className = "message-box correct";
+      feedbackMsg.innerHTML = `
+        <h3 style="color: var(--primary); margin-bottom: 8px;">Fim do Jogo!</h3>
+        <p style="margin: 8px 0; color: var(--text-main);">Pontuação Final: <strong>${pontuacaoTotal} de ${maxPontos} pontos</strong>.</p>
+        <button class="btn-primary" style="margin-top: 12px; width: 100%;" onclick="reiniciarJogo()">Jogar Novamente</button>
+      `;
+    }
+
+    function reiniciarJogo() {
+      indicePersonagemAtual = 0;
+      pontuacaoTotal = 0;
+      scoreDisplay.textContent = "0";
+      btnNextClue.style.display = "block";
+      iniciarRonda();
+    }
+
+    iniciarRonda();
+  </script>
+</body>
+</html>
